@@ -26,6 +26,7 @@ const RULES = {
     '.husky/pre-commit': 'exact',
     '.husky/pre-push': 'exact',
     '.github/workflows/publish.yml': 'exact',
+    '.github/scripts/check-release.sh': 'exact',
     '.gitignore': 'lines',
     '.prettierignore': 'lines',
     'eslint.config.js': 'seed',
@@ -36,7 +37,7 @@ const RULES = {
     '.github/dependabot.yml': 'seed',
 };
 
-// The scripts the shared workflows and the release flow rely on, with the value where it must be exact
+// The scripts the shared workflows and the release flow rely on: a string is the exact value, a RegExp must match
 const SCRIPTS = {
     lint: null,
     typecheck: null,
@@ -44,7 +45,7 @@ const SCRIPTS = {
     'test:coverage': null,
     build: null,
     'check:package': null,
-    preversion: null,
+    preversion: /^sh \.github\/scripts\/check-release\.sh && /,
     postversion: 'git push --follow-tags',
     'release:patch': 'npm version patch',
     'release:minor': 'npm version minor',
@@ -122,7 +123,9 @@ for (const dir of packages.map((p) => resolve(p))) {
         for (const [name, value] of Object.entries(SCRIPTS)) {
             const actual = pkg.scripts?.[name];
             if (actual === undefined) note(`package.json: no "${name}" script`);
-            else if (value !== null && actual !== value) note(`package.json: "${name}" should be "${value}"`);
+            else if (value instanceof RegExp && !value.test(actual))
+                note(`package.json: "${name}" should start with "sh .github/scripts/check-release.sh && "`);
+            else if (typeof value === 'string' && actual !== value) note(`package.json: "${name}" should be "${value}"`);
         }
         for (const field of FIELDS) if (pkg[field] === undefined) note(`package.json: no "${field}"`);
     } else {

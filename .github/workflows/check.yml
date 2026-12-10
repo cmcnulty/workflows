@@ -26,7 +26,7 @@ jobs:
             "exports": {}, "files": [], "engines": {}, "repository": {}, "homepage": "",
             "scripts": {
               "lint": "", "typecheck": "", "test": "", "test:coverage": "", "build": "", "check:package": "",
-              "preversion": "", "postversion": "git push --follow-tags",
+              "preversion": "sh .github/scripts/check-release.sh && npm test", "postversion": "git push --follow-tags",
               "release:patch": "npm version patch", "release:minor": "npm version minor", "release:major": "npm version major"
             }
           }
