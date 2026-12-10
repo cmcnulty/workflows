@@ -1,0 +1,19 @@
+name: Publish
+
+# `npm run release:patch` (or minor/major) bumps the version, tags it and pushes. The tag starts this.
+# The release is staged on npm and goes live when a maintainer approves it with 2FA on npmjs.com.
+# npm's trusted publisher for the package names this file: publish.yml.
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    uses: cmcnulty/workflows/.github/workflows/npm-publish.yml@v1
+    permissions:
+      contents: write
+      id-token: write

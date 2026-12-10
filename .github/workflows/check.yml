@@ -1,0 +1,34 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint the workflows, including the templates' callers
+        uses: docker://rhysd/actionlint:latest
+        with:
+          args: -color .github/workflows/*.yml templates/.github/workflows/*.yml
+      - name: The templates pass their own check
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg"
+          cp -R templates/. "$RUNNER_TEMP/pkg/"
+          cat > "$RUNNER_TEMP/pkg/package.json" <<'JSON'
+          {
+            "exports": {}, "files": [], "engines": {}, "repository": {}, "homepage": "",
+            "scripts": {
+              "lint": "", "typecheck": "", "test": "", "test:coverage": "", "build": "", "check:package": "",
+              "preversion": "", "postversion": "git push --follow-tags",
+              "release:patch": "npm version patch", "release:minor": "npm version minor", "release:major": "npm version major"
+            }
+          }
+          JSON
+          node sync.js --check "$RUNNER_TEMP/pkg"

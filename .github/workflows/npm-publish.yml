@@ -1,0 +1,56 @@
+name: npm publish
+
+# Called by each package's .github/workflows/publish.yml (see templates/) when a v*.*.* tag is pushed.
+# Checks the package, stages the release on npm, and creates the GitHub Release. The release goes live
+# when a maintainer approves it with 2FA on npmjs.com (Staged Packages tab) or with `npm stage approve <id>`.
+#
+# No NPM_TOKEN: npm authenticates through the package's trusted publisher on npmjs.com. npm checks the
+# CALLING workflow, so the trusted publisher names the package's own publish.yml, not this file.
+# Leave its "npm publish" and "npm dist-tag" options unchecked, so it can only stage.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub Release
+      id-token: write # OIDC for npm trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      # Staged publishing needs npm >= 11.15.0; Node 22 ships npm 10
+      - run: npm install -g npm@11
+      - run: npm ci
+
+      - name: Check the tag matches package.json
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version ($PKG)"
+            exit 1
+          fi
+
+      - run: npm run lint
+      - run: npm run typecheck --if-present
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:package --if-present
+
+      # Provenance is added automatically: the package and repo are public
+      - run: npm stage publish
+
+      # Created when the release is staged, before it's approved on npm
+      - name: Create the GitHub Release
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
