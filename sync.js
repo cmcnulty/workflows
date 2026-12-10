@@ -25,6 +25,7 @@ const RULES = {
     'prettier.config.js': 'exact',
     '.husky/pre-commit': 'exact',
     '.husky/pre-push': 'exact',
+    '.github/workflows/ci.yml': 'exact',
     '.github/workflows/publish.yml': 'exact',
     '.github/scripts/check-release.sh': 'exact',
     '.gitignore': 'lines',
@@ -33,8 +34,7 @@ const RULES = {
     'tsconfig.json': 'seed',
     'tsconfig.build.json': 'seed',
     'vitest.config.ts': 'seed',
-    '.github/workflows/ci.yml': 'seed',
-    '.github/dependabot.yml': 'seed',
+    '.github/dependabot.yml': 'exact',
 };
 
 // The scripts the shared workflows and the release flow rely on: a string is the exact value, a RegExp must match

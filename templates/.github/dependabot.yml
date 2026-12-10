@@ -1,3 +1,5 @@
+# From cmcnulty/workflows. GitHub Actions versions aren't updated here: Dependabot updates them in the templates
+# there, and sync.js copies them into every package.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -12,11 +14,3 @@ updates:
       # typescript-eslint supports TypeScript < 6.1. Remove this once it supports newer versions.
       - dependency-name: typescript
         versions: ['>=6.1.0']
-
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
-    groups:
-      actions:
-        patterns: ['*']
