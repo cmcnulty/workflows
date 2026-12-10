@@ -14,9 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Lint the workflows, including the templates' callers
-        uses: docker://rhysd/actionlint:latest
-        with:
-          args: -color .github/workflows/*.yml templates/.github/workflows/*.yml
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color .github/workflows/*.yml templates/.github/workflows/*.yml
       - name: The templates pass their own check
         run: |
           mkdir -p "$RUNNER_TEMP/pkg"
@@ -26,7 +24,7 @@ jobs:
             "exports": {}, "files": [], "engines": {}, "repository": {}, "homepage": "",
             "scripts": {
               "lint": "", "typecheck": "", "test": "", "test:coverage": "", "build": "", "check:package": "",
-              "preversion": "", "postversion": "git push --follow-tags",
+              "preversion": "sh .github/scripts/check-release.sh && npm test", "postversion": "git push --follow-tags",
               "release:patch": "npm version patch", "release:minor": "npm version minor", "release:major": "npm version major"
             }
           }

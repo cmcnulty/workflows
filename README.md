@@ -16,8 +16,8 @@ documented the same way. A change made here reaches every package.
   `check:package` on Node 22 and 24
 - **A GitHub Pages site** on every push to `main`: the package's demo (`npm run demo:build`, written to `site/`),
   with the coverage report and badges at `/coverage/`. A package with no demo gets a page that links to the report
-- **One-command releases**: `npm run release:patch` (or `minor`, `major`) checks lint, types and tests, bumps the
-  version and pushes the tag. The tag stages the release on npm through trusted publishing, with provenance, and
+- **One-command releases**: `npm run release:patch` (or `minor`, `major`) checks it's on an up-to-date `main`,
+  checks lint, types and tests, bumps the version and pushes the tag. The tag stages the release on npm through trusted publishing, with provenance, and
   creates the GitHub Release. You put it live by approving it with 2FA on npmjs.com
 - **The same tooling**: Vitest, ESLint and Prettier, TypeScript, husky hooks, Dependabot
 
@@ -49,6 +49,7 @@ documented the same way. A change made here reaches every package.
 | `test:coverage` | yes     | Writes `coverage/`, with the badges in `coverage/badges/`     |
 | `build`         | yes     |                                                               |
 | `test`          | yes     | Run before a release                                          |
+| `preversion`    | yes     | Starts with `sh .github/scripts/check-release.sh && `, then lint, types and tests |
 | `typecheck`     | if any  |                                                               |
 | `check:package` | if any  | `publint --strict && attw --pack` with the right profile      |
 | `demo:build`    | if any  | Must write the site to `site/`                                |
@@ -60,7 +61,7 @@ Coverage is reported, not enforced: there's no threshold that fails CI.
 `node sync.js [--check] <package-dir>...` applies one rule per file:
 
 - **exact**: must match the template, and is overwritten. `.gitattributes`, `.npmrc`, `.nvmrc`,
-  `prettier.config.js`, the husky hooks and the `publish.yml` caller
+  `prettier.config.js`, the husky hooks, the `publish.yml` caller and `.github/scripts/check-release.sh`
 - **lines**: must contain every line of the template. `.gitignore`, `.prettierignore`
 - **seed**: written if missing, then it's the package's own. `eslint.config.js`, `tsconfig.json`,
   `tsconfig.build.json`, `vitest.config.ts`, the `ci.yml` caller (which can pass inputs) and `dependabot.yml`
@@ -77,6 +78,10 @@ git tag -f v1 && git push -f origin v1
 ```
 
 A change that needs packages to change too (a new required script, say) is `v2`.
+
+Releases come from `main` only. `check-release.sh` stops `npm run release:*` on any other branch, or when `main`
+isn't in step with GitHub. As a backstop, `npm-publish.yml` fails before publishing if the tagged commit isn't
+on `main`.
 
 npm's trusted publishing checks the **calling** workflow, so each package's trusted publisher names its own
 `publish.yml`, never `npm-publish.yml`.
