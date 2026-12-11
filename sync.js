@@ -11,6 +11,10 @@
 //
 // package.json is never changed, only checked for the standard scripts and fields. Nothing is ever deleted:
 // config files the templates replace (.prettierrc, .eslintrc, jest.config.js, .npmignore) are reported.
+//
+// A package can leave out template files it can't use, such as vitest.config.ts in a package whose framework has its
+// own test runner: list them, one per line, in a .syncignore file (# starts a comment). Their replaced-file reports
+// are left out too.
 
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -85,7 +89,17 @@ for (const dir of packages.map((p) => resolve(p))) {
         differences++;
     };
 
+    const ignorePath = join(dir, '.syncignore');
+    const ignored = new Set(
+        existsSync(ignorePath)
+            ? lines(readFileSync(ignorePath, 'utf8'))
+                  .map((l) => l.trim())
+                  .filter((l) => !l.startsWith('#'))
+            : [],
+    );
+
     for (const [file, rule] of Object.entries(RULES)) {
+        if (ignored.has(file)) continue;
         const template = readFileSync(join(TEMPLATES, file), 'utf8');
         const target = join(dir, file);
         const current = existsSync(target) ? readFileSync(target, 'utf8') : null;
@@ -114,6 +128,7 @@ for (const dir of packages.map((p) => resolve(p))) {
     }
 
     for (const [old, replacement] of REPLACED) {
+        if (ignored.has(replacement)) continue;
         if (existsSync(join(dir, old))) note(`${old}: remove it, ${replacement} replaces it`);
     }
 
