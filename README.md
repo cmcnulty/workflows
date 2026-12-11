@@ -74,6 +74,10 @@ Coverage is reported, not enforced: there's no threshold that fails CI.
 
 It never changes `package.json` or deletes anything; it reports them.
 
+A package can leave out template files it can't use: list them, one per line, in a `.syncignore` file. For example,
+a Stencil component keeps Stencil's own test runner, so its `.syncignore` lists `vitest.config.ts` and
+`tsconfig.build.json`.
+
 ## Changing a workflow or a template
 
 Edit it in `templates/`, merge it here, then roll it out:
