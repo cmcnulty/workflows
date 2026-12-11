@@ -1,3 +1,5 @@
+# Keeps the GitHub Actions in the templates (and this repo's own check) up to date. sync.js then copies them into
+# the packages, whose own Dependabot leaves Actions alone.
 version: 2
 updates:
   - package-ecosystem: github-actions
