@@ -88,6 +88,7 @@ opens a pull request. Packages with nothing to change, or with uncommitted work,
 Dependabot updates the GitHub Actions versions here, in the templates. The packages' own Dependabot only updates
 npm dependencies, so their copies of the workflows don't drift.
 
-Releases come from `main` only. `check-release.sh` stops `npm run release:*` on any other branch, or when `main`
-isn't in step with GitHub. As a backstop, `publish.yml` fails before publishing if the tagged commit isn't on
+Releases come from `main` only. `check-release.sh` stops `npm run release:*` on any other branch, when `main` isn't
+in step with GitHub, or when there are no commits since the last version tag, so running a release twice doesn't
+bump the version again. As a backstop, `publish.yml` fails before publishing if the tagged commit isn't on
 `main`.
